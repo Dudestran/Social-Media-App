@@ -4,7 +4,7 @@ const authSlice = createSlice({
     name:"auth",
     initialState:{
         user:null,
-        suggestedUsers:[],
+        suggestedUsers: [],
         userProfile:null,
         selectedUser:null,
     },
@@ -14,7 +14,7 @@ const authSlice = createSlice({
             state.user = action.payload;
         },
         setSuggestedUsers:(state,action) => {
-            state.suggestedUsers = action.payload;
+            state.suggestedUsers = action.payload || [];
         },
         setUserProfile:(state,action) => {
             state.userProfile = action.payload;

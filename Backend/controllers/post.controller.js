@@ -2,7 +2,9 @@ import sharp from "sharp";
 import cloudinary from "../util/cloudinary.js";
 import { Post } from "../model/post.model.js";
 import { User } from "../model/user.model.js";
-import { comment } from "../model/comment.model.js";
+import { Comment} from "../model/comment.model.js";
+import { getReceiverSocketId, io } from "../socket/socket.js";
+
 export const addnewpost= async(req,res)=>{
     try{const {caption}= req.body;
     const image = req.file;
@@ -89,24 +91,37 @@ export const getuserpost = async(req,res) =>{
         console.log(error);
     }
 }
-export const likePost = async(req,res)=>{
-    try{
+export const likePost = async (req, res) => {
+    try {
         const likeKrneWalaUserKiId = req.id;
-        const postId = req.params.id;
+        const postId = req.params.id; 
         const post = await Post.findById(postId);
-        if(!post) return res.status(404).json({message:'Post not found', success:false});
+        if (!post) return res.status(404).json({ message: 'Post not found', success: false });
 
-        //like logic
-
-        await post.updateOne({$addToSet:{ likes: likeKrneWalaUserKiId}});
+        // like logic started
+        await post.updateOne({ $addToSet: { likes: likeKrneWalaUserKiId } });
         await post.save();
 
-        //implement socket.io for real time communication
+        // implement socket io for real time notification
+        const user = await User.findById(likeKrneWalaUserKiId).select('username profilePicture');
+         
+        const postOwnerId = post.author.toString();
+        if(postOwnerId !== likeKrneWalaUserKiId){
+            // emit a notification event
+            const notification = {
+                type:'like',
+                userId:likeKrneWalaUserKiId,
+                userDetails:user,
+                postId,
+                message:'Your post was liked'
+            }
+            const postOwnerSocketId = getReceiverSocketId(postOwnerId);
+            io.to(postOwnerSocketId).emit('notification', notification);
+        }
 
-        return res.status(200).json({message:'Post liked', success: true});
-    }
-    catch(error){
-        console.log(error);
+        return res.status(200).json({message:'Post liked', success:true});
+    } catch (error) {
+
     }
 }
 
@@ -123,6 +138,21 @@ export const dislikePost = async(req,res)=>{
         await post.save();
 
         //implement socket.io for real time communication
+        const user = await User.findById(likeKrneWalaUserKiId).select('username profilePicture');
+         
+        const postOwnerId = post.author.toString();
+        if(postOwnerId !== likeKrneWalaUserKiId){
+            // emit a notification event
+            const notification = {
+                type:'dislike',
+                userId:likeKrneWalaUserKiId,
+                userDetails:user,
+                postId,
+                message:'Your post was disliked'
+            }
+            const postOwnerSocketId = getReceiverSocketId(postOwnerId);
+            io.to(postOwnerSocketId).emit('notification', notification);
+        }
 
         return res.status(200).json({message:'Post disliked', success: true});
     }
@@ -132,31 +162,37 @@ export const dislikePost = async(req,res)=>{
 }
 
 export const addcomment = async(req, res)=>{
-    try{
-        const postId=req.params.id;
-        const commentKrneWalaKiId= req.id;
-        const {text} = req.body;
-        const post = await Post.findById(postId);
-        if(!text) return res.status(400).json({message:"text required", success:false});
+    try {
+        const postId = req.params.id;
+        const commentKrneWalaUserKiId = req.id;
 
-        const comment= await comment.create({
+        const {text} = req.body;
+
+        const post = await Post.findById(postId);
+
+        if(!text) return res.status(400).json({message:'text is required', success:false});
+
+        const comment = await Comment.create({
             text,
-            author:commentKrneWalaKiId,
+            author:commentKrneWalaUserKiId,
             post:postId
         })
+
         await comment.populate({
             path:'author',
-            select:'username, profilePicture'
+            select:"username profilePicture"
         });
+        
         post.comments.push(comment._id);
-        await posts.save();
+        await post.save();
+
         return res.status(201).json({
-            message:'Comment Added'.
+            message:'Comment Added',
             comment,
             success:true
         })
-    }
-    catch(error){
+
+    } catch (error) {
         console.log(error);
     }
 };
@@ -177,32 +213,36 @@ export const getCommentsofPost = async(req, res)=>{
     }
 }
 
-export const deletePost= async(req,res)=>{
-    try{
-        const postId= req.params.id;
-        const authorId=req.id;
+export const deletePost = async (req,res) => {
+    try {
+        const postId = req.params.id;
+        console.log('Deleting post ID:', postId);
+        const authorId = req.id;
 
-        const post= await Post.findById(postId);
-        if(!post)return res.status(404).json({message:'Post not found', success:false});
+        const post = await Post.findById(postId);
+        if(!post) return res.status(404).json({message:'Post not found', success:false});
 
-        //check if the logged in user is the owner of the post
-        if(post.author.toString() !== authorId){return res.status(404).json({message:'Unauthorized'})};
+        // check if the logged-in user is the owner of the post
+        if(post.author.toString() !== authorId) return res.status(403).json({message:'Unauthorized'});
 
+        // delete post
         await Post.findByIdAndDelete(postId);
-         
-        //remove the post id from the user
 
+        // remove the post id from the user's post
         let user = await User.findById(authorId);
-        user.posts = user.posts.filter(id => id.toString()!== postId)
+        user.posts = user.posts.filter(id => id.toString() !== postId);
         await user.save();
 
-        //delete associated comments
+        // delete associated comments
         await comment.deleteMany({post:postId});
+        
 
-        return res.status(200).json({success:true,message:'Post deleted'})
+        return res.status(200).json({
+            success:true,
+            message:'Post deleted'
+        })
 
-    }
-    catch(error){
+    } catch (error) {
         console.log(error);
     }
 }

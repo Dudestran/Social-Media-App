@@ -5,10 +5,9 @@ const conversationschema = new mongoose.Schema({
         type:mongoose.Schema.Types.ObjectId,
         ref:'User'
     }],
-    messages:
-    {
+    messages:[{
         type:mongoose.Schema.Types.ObjectId,
         ref:'Message'
-    }
+    }]
 })
-export const Conversations= mongoose.model('Conversation', conversationschema);
+export const Conversation= mongoose.model('Conversation', conversationschema);

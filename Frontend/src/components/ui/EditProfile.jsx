@@ -6,6 +6,9 @@ import { Avatar, AvatarFallback, AvatarImage } from './avatar';
 import { Button } from './button';
 import { Textarea } from '/components/ui/textarea';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '/components/ui/select';
+import { setAuthUser } from '/src/redux/authSlice';
+import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 const EditProfile = () => {
     const imageRef = useRef();
@@ -37,14 +40,18 @@ const EditProfile = () => {
         if(input.profilePhoto){
             formData.append("profilePhoto", input.profilePhoto);
         }
+        console.log([...formData.entries()]);
         try {
             setLoading(true);
-            const res = await axios.post('http//localhost:8000/api/v1/profile/edit', formData,{
+            //problem begins after this
+            const res = await axios.post('http://localhost:8000/api/v1/user/profile/edit', formData,{
                 headers:{
                     'Content-Type':'multipart/form-data'
                 },
                 withCredentials:true
             });
+
+
             if(res.data.success){
                 const updatedUserData = {
                     ...user,
@@ -52,6 +59,7 @@ const EditProfile = () => {
                     profilePicture:res.data.user?.profilePicture,
                     gender:res.data.user.gender
                 };
+                console.log(updatedUserData);
                 dispatch(setAuthUser(updatedUserData));
                 navigate(`/profile/${user?._id}`);
                 toast.success(res.data.message);
@@ -118,3 +126,6 @@ const EditProfile = () => {
 }
 
 export default EditProfile
+
+
+

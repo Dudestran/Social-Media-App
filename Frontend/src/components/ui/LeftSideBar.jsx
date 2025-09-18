@@ -42,8 +42,8 @@ const LeftSideBar = () => {
         else if(textType==='Home'){
             navigate('/');
         }
-        else if(textType==='Messages'){
-            navigate('/chatpage');
+        else if(textType==='Message'){
+            navigate('/chat');
         }
     }
 
@@ -57,7 +57,7 @@ const LeftSideBar = () => {
     {
         icon: (
             <Avatar className='w-6 h-6'>
-                <AvatarImage src={user?.profilepicture} />
+                <AvatarImage src={user?.profilePicture} />
                 <AvatarFallback>CN</AvatarFallback>
             </Avatar>
         ), text: "Profile"

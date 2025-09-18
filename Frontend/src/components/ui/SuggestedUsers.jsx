@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from './avatar';
 import store from '/src/redux/store';
 
 const SuggestedUsers = () => {
-    const suggestedUsers = useSelector((store) => store.auth?.suggestedUsers || []);
+    const { suggestedUsers } =  useSelector(store => store.auth);
   
     return (
         <div className='my-10'>

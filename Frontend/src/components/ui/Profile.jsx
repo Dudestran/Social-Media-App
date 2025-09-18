@@ -14,6 +14,7 @@ const Profile = () => {
   const [activeTab, setActiveTab] = useState('posts');
 
   const { userProfile, user } = useSelector(store => store.auth);
+ 
 
   const isLoggedInUserProfile = user?._id === userProfile?._id;
   const isFollowing = false;
@@ -30,7 +31,7 @@ const Profile = () => {
         <div className='grid grid-cols-2'>
           <section className='flex items-center justify-center'>
             <Avatar className='h-32 w-32'>
-              <AvatarImage src={userProfile?.profilePicture} alt="profilephoto" />
+              <AvatarImage src={userProfile?.profilePicture } alt="profilephoto" />
               <AvatarFallback>CN</AvatarFallback>
             </Avatar>
           </section>
@@ -43,7 +44,7 @@ const Profile = () => {
                     <>
                       <Link to="/account/edit"><Button variant='secondary' className='hover:bg-gray-200 h-8'>Edit profile</Button></Link>
                       <Button variant='secondary' className='hover:bg-gray-200 h-8'>View archive</Button>
-                      <Button variant='secondary' className='hover:bg-gray-200 h-8'>Ad tools</Button>
+                   
                     </>
                   ) : (
                     isFollowing ? (
@@ -63,11 +64,9 @@ const Profile = () => {
                 <p><span className='font-semibold'>{userProfile?.following.length} </span>following</p>
               </div>
               <div className='flex flex-col gap-1'>
-                <span className='font-semibold'>{userProfile?.bio || 'bio here...'}</span>
+                <span className='font-semibold'>{userProfile?.bio || 'New User'}</span>
                 <Badge className='w-fit' variant='secondary'><AtSign /> <span className='pl-1'>{userProfile?.username}</span> </Badge>
-                <span>🤯</span>
-                <span>🤯</span>
-                <span>🤯</span>
+              
               </div>
             </div>
           </section>
@@ -85,10 +84,10 @@ const Profile = () => {
           </div>
           <div className='grid grid-cols-3 gap-1'>
             {
-              displayedPost?.map((post) => {
+               displayedPost?.map((post) => {
                 return (
                   <div key={post?._id} className='relative group cursor-pointer'>
-                    <img src={post.image} alt='postimage' className='rounded-sm my-2 w-full aspect-square object-cover' />
+                    <img src={post.image} alt='postimage' className='object-cover w-full h-auto max-h-60 rounded-md' />
                     <div className='absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300'>
                       <div className='flex items-center text-white space-x-4'>
                         <button className='flex items-center gap-2 hover:text-gray-300'>

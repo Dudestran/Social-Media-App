@@ -7,5 +7,5 @@ const commentschema= new mongoose.Schema({
 
 }); 
 
-export const comment= mongoose.model('Comment', commentschema);
+export const Comment= mongoose.model('Comment', commentschema);
 

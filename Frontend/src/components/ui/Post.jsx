@@ -8,11 +8,14 @@ import CommentDialog from './CommentDialog'
 import { useDispatch, useSelector } from 'react-redux'
 import axios from 'axios'
 import { setSelectedPost } from '/src/redux/postSlice'
+import { toast } from 'sonner'
+import { setPosts } from '/src/redux/postSlice'
 
 const Post = ({ post }) => {
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const { user } = useSelector(store => store.auth);
+  const { posts } = useSelector(store => store.post);
   const [liked, setliked] = useState(post.likes.includes(user?._id) || false);
   const [postLike, setPostLike] = useState(post.likes.length);
   const dispatch = useDispatch();
@@ -26,23 +29,24 @@ const Post = ({ post }) => {
       setText("");
     }
   }
-  //Gotta fix deleteposthandler
+  //posts are deleted, yet they still are mapped in "posts"
   const deletePostHandler = async () => {
     try {
-      const res = await console.log("Deleting post with ID:", post._id); axios.delete(`http://localhost:8000/api/v1/post/delete/${post._id}`, { withCredentials: true })
+      const res = await axios.delete(`http://localhost:8000/api/v1/post/delete/${post?._id}`, { withCredentials: true })
       if (res.data.success) {
+        const updatedPostData = posts.filter((postItem) => postItem?._id !== post?._id);
+        dispatch(setPosts(updatedPostData));
         toast.success(res.data.message);
-
       }
-    }
-    catch (error) {
+    } catch (error) {
       console.log(error);
+      toast.error(error.response.data.messsage);
     }
   }
 
   const commentHandler = async () => {
     try {
-      const res = await axios.get(`http://localhost:8000/api/v1/${post._id}/comment`, { text }, {
+      const res = await axios.get(`http://localhost:8000/api/v1/post/${post._id}/comment`, { text }, {
         headers: {
           'Content-Type': 'application/json'
         },
@@ -63,31 +67,33 @@ const Post = ({ post }) => {
       console.log(error);
     }
   }
+  //http://localhost:8000/api/v1/post/${post._id}/${action}
 
   const likeOrDislikeHandler = async () => {
-    try {
-      const action = liked ? 'dislike' : 'like';
-      const res = await axios.get(`http://localhost:8000/api/v1/post/${post._id}/${action}`, { withCredentials: true })
-      if (res.data.success) {
-        const updatedLikes = liked ? postLike - 1 : postLike + 1;
-        setPostLike(updatedLikes);
-        setLiked(!liked);
-        //have to update post
-        const updatedPostData = posts.map(p =>
-          p._id === post._id ? {
-            ...p,
-            likes: liked ? p.likes.filter(id => id !== user._id) : [...p.likes, user._id]
-          } : p
-        );
-        dispatch(setPosts(updatedPostData));
+        try {
+            const action = liked ? 'dislike' : 'like';
+            const res = await axios.get(`http://localhost:8000/api/v1/post/${post._id}/${action}`, { withCredentials: true });
+          
+            if (res.data.success) {
+                const updatedLikes = liked ? postLike - 1 : postLike + 1;
+                setPostLike(updatedLikes);
+                setliked(!liked);
 
-        toast.success(res.data.message);
-      }
+                // apne post ko update krunga
+                const updatedPostData = posts.map(p =>
+                    p._id === post._id ? {
+                        ...p,
+                        likes: liked ? p.likes.filter(id => id !== user._id) : [...p.likes, user._id]
+                    } : p
+                );
+                dispatch(setPosts(updatedPostData));
+                toast.success(res.data.message);
+            }
+        } catch (error) {
+            console.log(error);
+        }
     }
-    catch (error) {
-      console.log(error)
-    }
-  }
+
 
   return (
     <div className='my-8 w-full max-w-sm mx-auto '>
@@ -98,7 +104,7 @@ const Post = ({ post }) => {
             <AvatarFallback>CN</AvatarFallback>
           </Avatar>
           <h1>{post.author?.username}</h1>
-         
+
         </div>
         <Dialog>
           <DialogTrigger asChild>
@@ -146,19 +152,9 @@ const Post = ({ post }) => {
         dispatch(setSelectedPost(post));
         setOpen(true);
       }
-      } className='cursor-pointer text-sm text-gray-400'>View all {comment.length} comments</span>
+      } className='cursor-pointer text-sm text-gray-400'>View all comments</span>
       <CommentDialog open={open} setOpen={setOpen} />
-      <div className='flex items-center justify-between'>
-        <input
-          type="text"
-          placeholder='Add a comment...'
-          value={text}
-          onChange={changeEventHandler}
-          className='outline-none text-sm w-full'
-        />
-        {text && < span onClick={commentHandler} className='text-[#3BADF8] cursor-pointer'>Post</span>
-        }
-      </div>
+      
     </div>
   )
 }

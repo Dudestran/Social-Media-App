@@ -3,9 +3,9 @@ import { useSelector } from 'react-redux';
 import { Avatar, AvatarFallback, AvatarImage } from './avatar';
 import { Link } from 'react-router-dom';
 import { Button } from './button';
+import useGetAllMessage from '/src/hooks/useGetAllMessage';
 
 const Messages = ({ selectedUser }) => {
-    useGetRTM();
     useGetAllMessage();
     const {messages} = useSelector(store=>store.chat);
     const {user} = useSelector(store=>store.auth);
