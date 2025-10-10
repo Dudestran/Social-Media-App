@@ -9,8 +9,9 @@ const useGetAllPost= ()=>{
             try{
                 const res= await axios.get('http://localhost:8000/api/v1/post/all', {withCredentials:true});
                 if(res.data.success){
-                    console.log(res.data);
-                   // dispatch(setPosts(res.data.posts));
+                    console.log(res.data.posts);
+                    //the error began when i used dispatch
+                    dispatch(setPosts(res.data.posts));
                 }
             }
             catch(error){

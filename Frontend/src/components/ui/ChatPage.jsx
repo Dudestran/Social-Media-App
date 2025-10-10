@@ -7,6 +7,7 @@ import axios from 'axios';
 import Messages from './Messages';
 import { Button } from './button';
 import { Input } from '/components/ui/input';
+import { setMessages } from '/src/redux/chatSlice';
 
 const ChatPage = () => {
     const [textMessage, setTextMessage] = useState("");
@@ -17,7 +18,7 @@ const ChatPage = () => {
     const sendMessageHandler = async (receiverId) => {
         try {
             const res = await axios.post(`http://localhost:8000/api/v1/message/send/${receiverId}`, { textMessage }, {
-                headers: {
+                 headers: {
                     'Content-Type': 'application/json'
                 },
                 withCredentials: true
@@ -36,7 +37,6 @@ const ChatPage = () => {
             dispatch(setSelectedUser(null));
         }
     },[]);
-
     return (
         <div className='flex ml-[16%] h-screen'>
             <section className='w-full md:w-1/4 my-8'>

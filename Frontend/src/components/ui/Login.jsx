@@ -1,11 +1,11 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Button } from "./button";
 import { toast } from "sonner";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setAuthUser } from "/src/redux/authSlice";
 
 const Login = () => {
@@ -13,7 +13,7 @@ const Login = () => {
         email: "",
         password: "",
     });
-
+    const{user}= useSelector(store=>store.auth);
     const [loading, setloading] = useState(false);
     const changeEventHandler = (e) => {
         setInput({ ...input, [e.target.name]: e.target.value });
@@ -21,6 +21,7 @@ const Login = () => {
 
     const navigate= useNavigate();
     const dispatch= useDispatch();
+
 
     const SignupHandler = async (e) => {
         e.preventDefault();
@@ -51,6 +52,12 @@ const Login = () => {
             setloading(false);
         }
     }
+
+    useEffect(()=>{
+        if(user){
+            navigate("/");
+        }
+    },[])
     return (
         <div className='flex items-center w-screen h-screen justify-center'>
             <form onSubmit={SignupHandler} action="" className='shadow-lg flex flex-col gap-5 p-8'>

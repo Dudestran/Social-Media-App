@@ -13,14 +13,15 @@ import { setPosts } from '/src/redux/postSlice'
 
 const Post = ({ post }) => {
   const [text, setText] = useState("");
-  const [open, setOpen] = useState(false);
-  const { user } = useSelector(store => store.auth);
-  const { posts } = useSelector(store => store.post);
-  const [liked, setliked] = useState(post.likes.includes(user?._id) || false);
-  const [postLike, setPostLike] = useState(post.likes.length);
-  const dispatch = useDispatch();
-  const [comment, setComment] = useState(post.comments);
-
+    const [open, setOpen] = useState(false);
+    const { user } = useSelector(store => store.auth);
+    const { posts } = useSelector(store => store.post);
+    //it shows error in includes when i map something else
+    const [liked, setliked] = useState(post.likes.includes(user?._id) || false);
+    const [postLike, setPostLike] = useState(post.likes.length);
+    const [comment, setComment] = useState(post.comments);
+    const dispatch = useDispatch();
+    
   const changeEventHandler = (e) => {
     const inputText = e.target.value;
     if (inputText.trim()) {
@@ -29,7 +30,7 @@ const Post = ({ post }) => {
       setText("");
     }
   }
-  //posts are deleted, yet they still are mapped in "posts"
+ 
   const deletePostHandler = async () => {
     try {
       const res = await axios.delete(`http://localhost:8000/api/v1/post/delete/${post?._id}`, { withCredentials: true })
@@ -67,7 +68,17 @@ const Post = ({ post }) => {
       console.log(error);
     }
   }
-  //http://localhost:8000/api/v1/post/${post._id}/${action}
+   const bookmarkHandler = async () => {
+        try {
+            const res = await axios.get(`http://localhost:8000/api/v1/post/${post?._id}/bookmark`, {withCredentials:true});
+            if(res.data.success){
+                toast.success(res.data.message);
+               
+            }
+        } catch (error) {
+            console.log(error);
+        }
+    }
 
   const likeOrDislikeHandler = async () => {
         try {
@@ -140,7 +151,7 @@ const Post = ({ post }) => {
             } className='cursor-pointer hover:text-gray-600' />
             <Send className='cursor-pointer hover:text-gray-600' />
           </div>
-          <Bookmark className='cursor-pointer hover:text-gray-600' />
+          <Bookmark onClick={bookmarkHandler} className='cursor-pointer hover:text-gray-600' />
         </div>
       </div>
       <span className='font-medium black mb-2'>{postLike} likes</span>

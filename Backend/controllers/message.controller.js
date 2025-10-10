@@ -7,8 +7,8 @@ export const sendMessage = async(req,res)=>{
      try {
         const senderId = req.id;
         const receiverId = req.params.id;
-        const { textMessage : message } = req.body;
-        console.log(message);
+        const {textMessage:message} = req.body;
+    
       
         let conversation = await Conversation.findOne({
             participants:{$all:[senderId, receiverId]}
@@ -19,11 +19,13 @@ export const sendMessage = async(req,res)=>{
                 participants:[senderId, receiverId]
             })
         };
+    
         const newMessage = await Message.create({
             senderId,
             receiverId,
             message
         });
+       
         if(newMessage) conversation.messages.push(newMessage._id);
 
         await Promise.all([conversation.save(),newMessage.save()])
@@ -43,7 +45,7 @@ export const sendMessage = async(req,res)=>{
     }
 }
 export const getMessage = async (req,res) => {
-    try {
+     try {
         const senderId = req.id;
         const receiverId = req.params.id;
         const conversation = await Conversation.findOne({

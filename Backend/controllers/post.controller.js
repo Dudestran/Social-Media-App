@@ -47,23 +47,23 @@ export const addnewpost= async(req,res)=>{
 } 
 
 export const getAllpost = async(req,res)=>{
-    try{
-        const post = await Post.find().sort({createdAt:-1})
-        .populate({path:'author', select:'username profilePicture'})
-        .populate({
-            path:'comments',
-            sort:{createdAt:-1},
-            populate:{
-                path:'author',
-                select:'username profilePicture'
-            }
-        });
+    try {
+        const posts = await Post.find().sort({ createdAt: -1 })
+            .populate({ path: 'author', select: 'username profilePicture' })
+            .populate({
+                path: 'comments',
+                sort: { createdAt: -1 },
+                populate: {
+                    path: 'author',
+                    select: 'username profilePicture'
+                }
+            });
+            console.log(posts);
         return res.status(200).json({
-            post,
-            success:true
+            posts,
+            success: true
         })
-    }
-    catch(error){
+    } catch (error) {
         console.log(error);
     }
 };
@@ -247,23 +247,24 @@ export const deletePost = async (req,res) => {
     }
 }
 export const bookmarkPost = async(req,res)=>{
-    try{
-        const postId= req.params.id; 
-        const authorId= req.id;
-        const post= await Post.findById(postId);
-        if(!post)return res.status(404).json({message:'Post not found', success:false});
-
+    try {
+        const postId = req.params.id;
+        const authorId = req.id;
+        const post = await Post.findById(postId);
+        if(!post) return res.status(404).json({message:'Post not found', success:false});
+        
         const user = await User.findById(authorId);
         if(user.bookmarks.includes(post._id)){
-            //already bookmarked-->remove from bookmark
-             await user.updateone({$pull:{bookmarks:post._id}});
-             await user.save();
-             return res.status(404).json({type:'unsaved',message:'Post removed from bookmark', success:true});
+            // already bookmarked -> remove from the bookmark
+            await user.updateOne({$pull:{bookmarks:post._id}});
+            await user.save();
+            return res.status(200).json({type:'unsaved', message:'Post removed from bookmark', success:true});
+
         }else{
-            //bookmark
-             await user.updateone({$addToSet:{bookmarks:post._id}});
-             await user.save();
-             return res.status(404).json({type:'saved',message:'Post bookmarked', success:true});
+            // bookmark krna pdega
+            await user.updateOne({$addToSet:{bookmarks:post._id}});
+            await user.save();
+            return res.status(200).json({type:'saved', message:'Post bookmarked', success:true});
         }
     }
     catch(error){
